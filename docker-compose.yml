@@ -1,0 +1,61 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# TaskFlow — Docker Compose
+#
+# Prerequisites:
+#   1. Copy .env.example to .env and fill in your Postgres connection string.
+#   2. Your Postgres container must be reachable at ConnectionStrings__Postgres.
+#      On Mac/Windows: Host=host.docker.internal works out of the box.
+#      On Linux:       Use your Postgres container name + a shared network (see below).
+#
+# Start:  docker compose up --build
+# Stop:   docker compose down
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Backend API (port 8080) ───────────────────────────────────────────────
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    image: taskflow-backend:latest
+    container_name: taskflow-backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Postgres: ${ConnectionStrings__Postgres}
+      Jwt__SecretKey: ${Jwt__SecretKey}
+      Jwt__Issuer: ${Jwt__Issuer:-TaskFlow}
+      Jwt__Audience: ${Jwt__Audience:-TaskFlow.Clients}
+      Jwt__ExpirationMinutes: ${Jwt__ExpirationMinutes:-60}
+    ports:
+      - "8080:8080"
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ── Frontend (port 5173) ──────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    container_name: taskflow-frontend
+    ports:
+      - "5173:80"
+    restart: on-failure
+    depends_on:
+      - backend
+
+# ── If your Postgres is on a named Docker network, uncomment and set the name:
+# networks:
+#   default:
+#     external:
+#       name: your-postgres-network-name
