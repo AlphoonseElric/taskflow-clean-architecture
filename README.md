@@ -67,3 +67,5 @@ cp .env.example .env && docker compose up --build
 - [Backend architecture](docs/architecture/backend.md)
 - [Frontend architecture](docs/architecture/frontend.md)
 - [User story](docs/user-story.md)
+- [Test coverage](docs/testing/coverage.md)
+- [GenAI exercise](docs/genai-exercise.md) — prompts, planning workflow, and AI validation process used to scaffold this project

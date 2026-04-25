@@ -1,94 +1,94 @@
 # Test Coverage — Backend
 
-## Herramienta
+## Tool
 
-Se usa **Coverlet** (paquete `coverlet.collector`) integrado con el SDK de .NET. No requiere instalación adicional; el paquete ya está declarado en el proyecto de tests.
+**Coverlet** (`coverlet.collector` package) integrated with the .NET SDK. No extra installation needed — the package is already declared in the test project.
 
-## Cómo medir el coverage
+## How to measure coverage
 
-Desde la carpeta `apps/backend/`:
+From the `apps/backend/` folder:
 
 ```bash
 dotnet test --collect:"XPlat Code Coverage"
 ```
 
-El reporte se genera en formato Cobertura XML dentro de `tests/TaskFlow.Tests/TestResults/`.
+The report is generated as a Cobertura XML file inside `tests/TaskFlow.Tests/TestResults/`.
 
-### Opciones útiles
+### Useful options
 
 ```bash
-# Guardar los resultados en una carpeta específica
+# Save results to a specific folder
 dotnet test --collect:"XPlat Code Coverage" --results-directory ./coverage-results
 
-# Ver resumen en consola (requiere ReportGenerator)
+# Generate an HTML report (requires ReportGenerator)
 dotnet tool install -g dotnet-reportgenerator-globaltool
 reportgenerator -reports:"./coverage-results/**/coverage.cobertura.xml" \
                 -targetdir:"./coverage-results/html" \
                 -reporttypes:Html
 
-# Abrir el informe HTML
+# Open the HTML report
 open ./coverage-results/html/index.html
 ```
 
-## Resultados actuales
+## Current results
 
-Medidos el **25 de abril de 2026** con 88 tests, todos en verde.
+Measured on **April 25, 2026** with 88 tests, all passing.
 
-| Métrica | Valor |
+| Metric | Value |
 |---|---|
-| **Line coverage** | **92.20%** (840 / 911 líneas) |
-| **Branch coverage** | **82.74%** (187 / 226 ramas) |
-| Tests totales | 88 |
-| Fallos | 0 |
+| **Line coverage** | **92.20%** (840 / 911 lines) |
+| **Branch coverage** | **82.74%** (187 / 226 branches) |
+| Total tests | 88 |
+| Failures | 0 |
 
-### Desglose por capa
+### Breakdown by layer
 
-| Capa | Lines | Coverage |
+| Layer | Lines | Coverage |
 |---|---|---|
 | Infrastructure | 540 / 542 | ✅ 99.63% |
 | Domain | 160 / 172 | ✅ 93.02% |
 | Application | 454 / 496 | ✅ 91.53% |
 | Api | 216 / 274 | ⚠️ 78.83% |
 
-El bajo porcentaje de la capa Api se debe íntegramente al `GlobalExceptionHandler` (ver gaps abajo); controllers, filtros y mapeo de errores están todos al 95–100%.
+The lower Api percentage is entirely due to `GlobalExceptionHandler` (see gaps below); all controllers, filters, and error mapping are at 95–100%.
 
-### Estado por archivo
+### Per-file status
 
-| Archivo | Coverage |
+| File | Coverage |
 |---|---|
-| `Infrastructure/**` (todos) | ✅ 96–100% |
+| `Infrastructure/**` (all files) | ✅ 96–100% |
 | `Domain/Entities/**` | ✅ 100% |
 | `Domain/ValueObjects/Email.cs` | ✅ 85% |
-| `Domain/Exceptions/DomainErrors.cs` | ✅ 86% — ⚠️ 67% (subclase) |
+| `Domain/Exceptions/DomainErrors.cs` | ✅ 86% — ⚠️ 67% (subclass) |
 | `Application/UseCases/**` (handlers) | ✅ 81–100% |
 | `Application/Validators/**` | ✅ 100% |
 | `Application/DTOs/**` | ✅ 100% |
 | `Application/Common/Result<T>` | ✅ 100% |
 | `Application/Common/Error.cs` | ⚠️ 69% |
-| `Application/Common/Result.cs` (no-genérico) | ❌ 0% |
+| `Application/Common/Result.cs` (non-generic) | ❌ 0% |
 | `Api/Controllers/AuthController.cs` | ✅ 100% |
 | `Api/Controllers/TasksController.cs` | ✅ 100% |
 | `Api/Filters/ValidationFilter.cs` | ✅ 97% |
 | `Api/Mapping/ErrorResultMapping.cs` | ✅ 95% |
 | `Api/Middleware/GlobalExceptionHandler.cs` | ❌ 21–43% |
 
-### Gaps conocidos
+### Known gaps
 
-| Archivo | Coverage | Motivo |
+| File | Coverage | Reason |
 |---|---|---|
-| `Api/Middleware/GlobalExceptionHandler.cs` | ~30% | Los paths de excepción de dominio y de error inesperado no están cubiertos en tests de integración |
-| `Application/Common/Result.cs` (no-genérico) | 0% | Tipo auxiliar actualmente no invocado por ningún handler |
-| `Application/Common/Error.cs` | 69% | Algunas factory-methods de error (`Forbidden`, `NotFound`, etc.) no se ejercitan por código path |
+| `Api/Middleware/GlobalExceptionHandler.cs` | ~30% | Domain-exception and unexpected-error paths not exercised in integration tests |
+| `Application/Common/Result.cs` (non-generic) | 0% | Helper type not currently invoked by any handler |
+| `Application/Common/Error.cs` | 69% | Some error factory methods (`Forbidden`, `NotFound`, etc.) not reached through code paths |
 
-## Evolución del coverage
+## Coverage history
 
-| Fecha | Tests | Line coverage | Branch coverage | Notas |
+| Date | Tests | Line coverage | Branch coverage | Notes |
 |---|---|---|---|---|
-| pre-mejoras | 59 | 64.28% | 43.42% | Solo tests unitarios de Domain, Application e Infrastructure básicos |
-| 2026-04-25 v1 | 88 | 91.00% | 82.01% | +29 tests: `HttpContextCurrentUser`, CRUD integración Tasks, validaciones Auth; fix `ValidationFilter` |
-| 2026-04-25 v2 | 88 | **92.20%** | **82.74%** | Eliminados `PingController` y `UserRepository.GetByIdAsync` (código sin uso); métricas mejoran al reducirse el denominador |
+| pre-improvements | 59 | 64.28% | 43.42% | Unit tests only: Domain, Application, basic Infrastructure |
+| 2026-04-25 v1 | 88 | 91.00% | 82.01% | +29 tests: `HttpContextCurrentUser`, Tasks CRUD integration, Auth validations; fixed `ValidationFilter` wiring |
+| 2026-04-25 v2 | 88 | **92.20%** | **82.74%** | Removed `PingController` and `UserRepository.GetByIdAsync` (dead code); denominator shrinks, percentage rises |
 
-## Suites de tests
+## Test suites
 
 ```
 tests/TaskFlow.Tests/
@@ -115,4 +115,4 @@ tests/TaskFlow.Tests/
         └── TasksControllerTests.cs   (17 tests)
 ```
 
-> Los tests de integración arrancan la app completa vía `WebApplicationFactory<Program>` y hacen llamadas HTTP reales contra la base de datos configurada en `appsettings.json`.
+> Integration tests spin up the full application via `WebApplicationFactory<Program>` and make real HTTP calls against the database configured in `appsettings.json`.
