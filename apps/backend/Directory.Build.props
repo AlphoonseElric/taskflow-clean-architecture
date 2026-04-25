@@ -1,0 +1,30 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisMode>All</AnalysisMode>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CA1716: "Error" is idiomatic in Result-pattern types; no real C# ambiguity -->
+    <!-- CA2225: implicit operators have Success()/Failure() as named alternates -->
+    <!-- CA2007: ConfigureAwait not needed in ASP.NET Core (no SynchronizationContext) -->
+    <!-- CA1000: static factories on Result<T> are an intentional factory pattern -->
+    <!-- CA1308: ToLowerInvariant is correct for email normalization (canonical lowercase) -->
+    <!-- CA1848: LoggerMessage delegates not needed for ad-hoc logging in middleware -->
+    <!-- CA2234: Created(Uri) overload not applicable for all use cases; string paths are valid -->
+    <NoWarn>$(NoWarn);CA1716;CA2225;CA2007;CA1000;CA1308;CA1848;CA2234</NoWarn>
+  </PropertyGroup>
+
+  <!-- Suppress doc-comment warnings on test projects -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))
+                         Or $(MSBuildProjectName.EndsWith('Tests'))">
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+    <!-- CA1707: underscore naming is the industry standard for test methods -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+</Project>
